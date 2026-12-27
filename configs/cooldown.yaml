@@ -1,0 +1,34 @@
+# Cooldown on Molmo2-Cap. The settings of the paper, for a TPU v4-128 (16 hosts with 4 chips each).
+
+model: b                              # b, l or g, see configs/model
+init: simmer-${model}-pre             # the pretrained model: a released one, or the output_dir of your pretraining
+data_dir: data/molmo2_cap             # holds captions.jsonl and videos/<video_id>.mp4
+output_dir: outputs/cooldown-${model} # the trained model, and the state to resume from
+
+# every host draws one of these types for each step, then a caption of this type for each video
+caption_types:
+  - standard
+  - standard_short
+  - action
+  - action_short
+  - imperative
+  - imperative_short
+  - narrative
+  - narrative_short
+  - sentences
+captions_per_video: 1
+
+num_steps: 4000
+batch_size: 256                       # over all hosts
+lr: 3.0e-6
+text_encoder_lr_scale: 0.1
+warmup_steps: 0
+weight_decay: 0.0
+max_grad_norm: 1.0
+ema_decay: null
+seed: 42
+
+num_workers: 64                       # processes per host that decode videos
+log_every: 100
+save_every: 1000
+wandb_project: null                   # set it to log to Weights & Biases

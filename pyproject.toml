@@ -1,0 +1,82 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "simmer"
+version = "0.0.1"
+description = "Simmer: A Scalable Pretraining Recipe for Video-Text Encoders"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [
+  { name = "Bingliang Zhang", email = "bzhang2@caltech.edu" },
+  { name = "Wenda Chu", email = "wchu@caltech.edu" },
+  { name = "Albert H. Li", email = "alberthli@caltech.edu" },
+  { name = "Yuan Sui", email = "ysui2@caltech.edu" },
+  { name = "Hongkai Zheng", email = "hzzheng@caltech.edu" },
+  { name = "Sophia Stiles", email = "sstiles@caltech.edu" },
+  { name = "Kailen Hargenrader" },
+  { name = "Yisong Yue" },
+  { name = "Sabera Talukder", email = "sabera@caltech.edu" },
+]
+requires-python = ">=3.12,<3.14" # ceiling due to gemma
+
+dependencies = [
+  "beartype",
+  "decord",
+  "einops",
+  "flax",
+  "gemma",
+  "huggingface-hub",
+  "hydra-core",
+  "jaxtyping",
+  "numpy>=2.0",
+  "safetensors",
+  "sentencepiece<0.2.3", # 0.2.3 needs protobuf 7, but dependencies of gemma need protobuf 6
+  "torch",
+  "tqdm",
+  "wandb",
+]
+
+[project.optional-dependencies]
+
+# hardware-specific backends
+tpu = [
+  "jax[tpu]",
+  "libtpu @ https://storage.googleapis.com/libtpu-nightly-releases/wheels/libtpu/libtpu-0.0.41.dev20260509+nightly-cp313-cp313-manylinux_2_31_x86_64.whl",
+]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+include = ["simmer"]
+
+[tool.pixi.workspace]
+requires-pixi = ">=0.85" # for named platforms
+channels = ["conda-forge"]
+platforms = [
+  "linux-64",
+  # libtpu nightly wheel tagged `manylinux_2_31` (needs glibc >= 2.31)
+  { name = "linux-64-glibc-2-31", subdir = "linux-64", glibc = "2.31" },
+]
+
+[tool.pixi.pypi-dependencies]
+simmer = { path = ".", editable = true }
+
+[tool.pixi.pypi-options]
+index-url = "https://pypi.org/simple"
+index-strategy = "unsafe-best-match"
+
+# pin each environment to one platform, otherwise pixi solves it for both
+[tool.pixi.feature.cpu]
+platforms = ["linux-64"]
+
+[tool.pixi.feature.tpu]
+platforms = ["linux-64-glibc-2-31"]
+
+[tool.pixi.environments]
+default = { features = ["cpu"], solve-group = "default" }
+
+tpu = { features = [ "tpu"], solve-group = "tpu" }

@@ -1,0 +1,25 @@
+# Pretraining on InternVid-10M. The settings of the paper, for a TPU v4-128 (16 hosts with 4 chips each).
+
+model: b                              # b, l or g, see configs/model
+init: null                            # checkpoint to start from, null: pretrained SigLIP2 and Gemma 3
+data_dir: data/internvid              # holds captions.jsonl and videos/<video_id>.mp4
+output_dir: outputs/pretrain-${model} # the trained model, and the state to resume from
+
+# every host draws one of these types for each step, then different captions of this type for each video
+caption_types: [standard, action, narrative, imperative, sentences]
+captions_per_video: 8
+
+num_steps: 1000000
+batch_size: 512                       # over all hosts
+lr: 1.0e-4
+text_encoder_lr_scale: 0.1            # the pretrained Gemma 3 has a lower learning rate
+warmup_steps: 10000                   # linear, then constant
+weight_decay: 0.0
+max_grad_norm: 1.0
+ema_decay: 0.9999                     # the saved model is the moving average of the weights
+seed: 42
+
+num_workers: 64                       # processes per host that decode videos
+log_every: 100
+save_every: 10000
+wandb_project: null                   # set it to log to Weights & Biases

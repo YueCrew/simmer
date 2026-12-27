@@ -1,0 +1,55 @@
+model:
+  video_model:
+    _target_: simmer.modules.video.AdaptedVideoModel
+    base:
+      _target_: simmer.modules.video.VideoViTModel
+      backbone: fast_cond_vit
+      image_backbone_checkpoint: auto
+      vit_patch_size_t: 1
+      vit_patch_size_h: 16
+      vit_patch_size_w: 16
+      vit_embed_dim: 768
+      vit_depth: 8
+      vit_num_heads: 12
+      vit_mlp_ratio: 2.6666666666666665
+      vit_qk_norm: true
+      vit_dropout_rate: 0.0
+      backbone_kwargs:
+        image_encoder_variant: SigLIP2-L/16-256
+        keyframe_interval: 1
+        freeze_image_encoder: true
+        preserve_cond_dim: true
+      vit_attention_backend: gather_dense
+      vit_pack_kwargs:
+        block_size: 512
+        num_kept: 512
+      init_num_frames: 8
+      init_height: 256
+      init_width: 256
+    adapters:
+      default:
+        _target_: simmer.modules.adapter.MLPAdapter
+        input_dim: 1024
+        output_dim: 1024
+  text_model:
+    _target_: simmer.modules.text.AdaptedTextModel
+    base:
+      _target_: simmer.modules.text.Gemma3TextModel
+      gemma_model_class: Gemma3_270M
+      gemma_text_only: true
+      load_checkpoint: false
+      max_length: 64
+      add_bos: true
+      hidden_layer_indices:
+      - -2
+      hidden_layer_combine: single
+      query_expansion: true
+    adapters:
+      default:
+        _target_: simmer.modules.adapter.TransformerDenseAdapter
+        input_dim: 640
+        output_dim: 1024
+        dim: 1024
+        num_heads: 16
+        num_layers: 2
+        qk_norm: true
